@@ -9,6 +9,7 @@ import { crises } from "./compounding";
 import { actCharacters } from "./characters";
 import policies from "../data/policies.json";
 import { diplomacyOf, foreignLedger, foreignMonth, foreignBudget, type Diplomacy } from "./diplomacy";
+import { defenseBudget, securityMonth, type Defense } from "./defense";
 export type Stat = "economy" | "unemployment" | "trust" | "stability" | "capacity";
 export interface State {
   month: number; rng: number; treasury: number; capital: number; copper: number;
@@ -19,6 +20,7 @@ export interface State {
   characterRng: number; clues: Record<string, number>; acted: string[]; log: string[];
   lastBudget?: Budget;
   diplomacy?: Diplomacy;
+  defense?: Defense;
 }
 const find = (id: string) => policies.find((p) => p.id === id)!;
 
@@ -85,7 +87,7 @@ export function confidenceVote(s: State): number {
   }, 0));
 }
 
-export interface Budget { revenue: number; spending: number; policyIncome: number; policyCost: number; balance: number; arrears: number; trade?: number; sanctions?: number }
+export interface Budget { revenue: number; spending: number; policyIncome: number; policyCost: number; balance: number; arrears: number; trade?: number; sanctions?: number; securityCost?: number }
 export function forecast(s: State): Budget {
   const income = revenue(s.stats.economy, s.copper);
   let policyIncome = 0, policyCost = 0;
@@ -97,8 +99,9 @@ export function forecast(s: State): Budget {
     } else if (!e.wait) policyIncome += p.money * (p.exact ? 1 : s.stats.capacity / 100);
   }
   const { trade, sanctions } = foreignBudget(s);
-  const balance = income - BASE_SPENDING + policyIncome - policyCost + trade - sanctions;
-  return { revenue: income, spending: BASE_SPENDING, policyIncome, policyCost, trade, sanctions, balance, arrears: Math.max(0, BORROWING_LIMIT - s.treasury - balance) };
+  const securityCost = defenseBudget(s);
+  const balance = income - BASE_SPENDING + policyIncome - policyCost + trade - sanctions - securityCost;
+  return { revenue: income, spending: BASE_SPENDING, policyIncome, policyCost, trade, sanctions, securityCost, balance, arrears: Math.max(0, BORROWING_LIMIT - s.treasury - balance) };
 }
 
 export function endMonth(s: State): State {
@@ -146,7 +149,8 @@ export function endMonth(s: State): State {
   // Unpaid salaries and lender alarm cost support every month the Treasury is deep in deficit.
   if (treasury < -100) for (const p of ["unity", "liberal"]) parties = shift(parties, p, -tuning.deficitAnger);
   const diplomacy = foreignMonth(foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month), s.month);
-  return actCharacters({ ...s, month, rng, treasury, enacted, stats, ledger, parties, lastCrisis, lastBudget: budget, diplomacy,
+  const security = securityMonth({ ...s, rng, treasury, enacted, stats, ledger, parties, lastCrisis, lastBudget: budget, diplomacy });
+  return actCharacters({ ...security, month,
     copper: month === 6 ? 72 : month > 7 ? Math.min(100, s.copper + 6) : s.copper,
     capital: Math.min(12, s.capital + 2 + Math.floor(stats.trust / 25) + Math.floor(support(parties) / 25)) });
 }
