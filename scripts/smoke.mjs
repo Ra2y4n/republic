@@ -40,6 +40,11 @@ const recovery=endMonth(peace);
 assert.equal(regionsOf(recovery).areas[3].status,'interim');
 assert.equal(forecast(recovery).regionalCost,7);
 assert(regionalActionReason(recovery,'transition','frontier'));
+const wartimeLegacy=legacy(warMonth,80);
+assert.equal(wartimeLegacy.conflictMonths,1);
+assert.deepEqual(wartimeLegacy.unresolvedRegions,['Frontier district']);
+assert.equal(wartimeLegacy.administrationCost,4);
+assert(legacy(s,80).score>wartimeLegacy.score);
 const rebuild=governRegion({...recovery,capital:10,treasury:100},'rebuild','frontier');
 assert(rebuild.ledger.some(d=>d.id==='regional-rebuild-3'));
 assert.equal(s.ledger.length, 4);
@@ -130,5 +135,6 @@ act('tab','Briefing');
 while(saved.state.month<=12){if(currentEvent(saved.state))act('event','0');else act('next');}
 act('vote');assert(app.innerHTML.includes('Legacy report'));
 assert(saved.result!==null);
+assert(app.innerHTML.includes('Unresolved districts'));
 assert.equal(saved.state.diplomacy.lastActionMonth,1);
 console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, defense and ceasefires, regional governance, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');

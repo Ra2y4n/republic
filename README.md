@@ -43,7 +43,7 @@ Progress is saved locally in the browser. This is a playable development milesto
 - Four districts track local trust, services, administrative access and civilian, contested, interim or autonomous status.
 - The Regional Council provides five decisions, with costs, prerequisites and a single authorization per month. Reconstruction grants create lasting obligations.
 - Ongoing conflict disrupts frontier administration; a ceasefire moves the district to interim administration. Civilian restoration requires adequate confidence, public services and access.
-- Local conditions affect tax revenue, stability and administration costs. The Treasury and dispatch archive expose these consequences.
+- Local conditions affect tax revenue, stability and administration costs. The Treasury and dispatch archive expose these consequences. The final legacy report also measures regional confidence, services, conflict duration and unresolved districts.
 - The regional names and thresholds are provisional; this is a political simulation, not a tactical map.
 
 Still pending: final difficulty and pacing tuning, more events, a full character relationship system, expanded regional content and map visualization, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
