@@ -104,8 +104,11 @@ assert(app.innerHTML.includes('Westmark'));
 assert.equal(saved.state.diplomacy.lastActionMonth,1);
 assert(saved.state.ledger.some(d=>d.id==='foreign-west-aid'));
 act('tab','Briefing');act('next');
+act('tab','Defense Council');assert(app.innerHTML.includes('Security decisions'));
+act('defense','review');assert.equal(saved.state.defense.lastActionMonth,2);
+act('tab','Briefing');
 while(saved.state.month<=12){if(currentEvent(saved.state))act('event','0');else act('next');}
 act('vote');assert(app.innerHTML.includes('Legacy report'));
 assert(saved.result!==null);
 assert.equal(saved.state.diplomacy.lastActionMonth,1);
-console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');
+console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, defense and ceasefires, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');

@@ -31,4 +31,11 @@ Progress is saved locally in the browser. This is a playable development milesto
 - Saved domestic campaigns automatically gain the initial diplomatic state when the Foreign Ministry is accessed. New campaigns contain it from the start.
 - The offline smoke test covers foreign loans, restrictions, relief, diplomacy action limits and the interactive UI path.
 
-Still pending: final difficulty and pacing tuning, more events, a full character relationship system, war and occupation, visual browser QA, Git history/push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
+## Milestone 4: defense and border crises
+
+- The Defense Council tracks readiness, morale, border tension, and security phases.
+- Six monthly directives include oversight, mobilization, mediation, civilian relief, an emergency war mandate and a ceasefire.
+- Conflict reduces the economy, public trust and stability, increases monthly expenditure, and records relief and military obligations. Ceasefires create reconstruction commitments. The system is abstract and has no tactical battles.
+- The Treasury includes security expenditure and the smoke tests cover directives, budget costs, ceasefires, permanent obligations, and UI interactions.
+
+Still pending: final difficulty and pacing tuning, more events, a full character relationship system, territorial strategy and occupation, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
