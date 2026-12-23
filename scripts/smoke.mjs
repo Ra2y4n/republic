@@ -11,7 +11,25 @@ import { defenseOf, issueDirective, defenseActionReason } from '../dist/src/engi
 
 import { regionsOf, governRegion, regionalActionReason } from '../dist/src/engine/regions.js';
 
+import { consultPerson, peopleOf, reconcilePromises, peopleActionReason } from '../dist/src/engine/people.js';
 const s = newGame('smoke');
+assert.equal(Object.keys(peopleOf(s).relations).length,10);
+const audience=consultPerson(s,'audience','castan');
+assert.equal(audience.people.relations.castan,32);
+assert.equal(consultPerson(audience,'review','castan'),audience);
+const review=consultPerson({...s,clues:{castan:1}},'review','castan');
+assert.equal(review.clues.castan,2);
+assert.equal(review.ledger.find(d=>d.creditor==='castan').visibility,'public');
+const pledged=consultPerson(s,'pledge','oru');
+assert(pledged.ledger.some(d=>d.id==='pledge-oru'));
+assert.equal(pledged.people.relations.oru,85);
+assert(peopleActionReason({...pledged,month:2},'pledge','oru'));
+const broken=reconcilePromises(refuseDebt(pledged,'pledge-oru'));
+assert.equal(broken.people.relations.oru,55);
+assert.deepEqual(reconcilePromises(broken),broken);
+const honoured=reconcilePromises(payDebt(pledged,'pledge-oru'));
+assert.equal(honoured.people.relations.oru,95);
+assert.equal(consultPerson({...s,month:10},'pledge','vell').month,10);
 assert.equal(regionsOf(s).areas.length,4);
 const services=governRegion(s,'services','highlands');
 assert.equal(services.regions.areas[1].services,51);

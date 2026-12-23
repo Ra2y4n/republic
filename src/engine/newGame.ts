@@ -6,8 +6,9 @@ import type { State } from "./turn";
 import { newDiplomacy } from "./diplomacy";
 import { newDefense } from "./defense";
 import { newRegions } from "./regions";
+import { newPeople } from "./people";
 export const newGame = (seed: string): State => ({
-  month: 1, rng: seedFrom(seed), treasury: 120, capital: 5, copper: 100, diplomacy: newDiplomacy(), defense: newDefense(), regions: newRegions(),
+  month: 1, rng: seedFrom(seed), treasury: 120, capital: 5, copper: 100, diplomacy: newDiplomacy(), defense: newDefense(), regions: newRegions(), people: newPeople(),
   stats: { economy: 45, unemployment: 55, trust: 52, stability: 44, capacity: 38 },
   parties: parties.map(p => ({ ...p })), ledger: (ledger as Entry[]).map(e => note({ ...e, origin: "inherited" }, 1, "Inherited from the previous administration.")), enacted: [], courted: [], seen: [], answered: 0, lastCrisis: {}, characterRng: seedFrom(seed + ":people"), clues: {}, acted: [], log: [],
 });

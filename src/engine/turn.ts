@@ -11,6 +11,7 @@ import policies from "../data/policies.json";
 import { diplomacyOf, foreignLedger, foreignMonth, foreignBudget, type Diplomacy } from "./diplomacy";
 import { defenseBudget, securityMonth, type Defense } from "./defense";
 import { regionalBudget, regionalMonth, type Regions } from "./regions";
+import { reconcilePromises, type People } from "./people";
 export type Stat = "economy" | "unemployment" | "trust" | "stability" | "capacity";
 export interface State {
   month: number; rng: number; treasury: number; capital: number; copper: number;
@@ -23,6 +24,7 @@ export interface State {
   diplomacy?: Diplomacy;
   defense?: Defense;
   regions?: Regions;
+  people?: People;
 }
 const find = (id: string) => policies.find((p) => p.id === id)!;
 
@@ -154,7 +156,7 @@ export function endMonth(s: State): State {
   const diplomacy = foreignMonth(foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month), s.month);
   const security = securityMonth({ ...s, rng, treasury, enacted, stats, ledger, parties, lastCrisis, lastBudget: budget, diplomacy });
   const district = regionalMonth(security);
-  return actCharacters({ ...district, month,
+  return actCharacters({ ...reconcilePromises(district), month,
     copper: month === 6 ? 72 : month > 7 ? Math.min(100, s.copper + 6) : s.copper,
     capital: Math.min(12, s.capital + 2 + Math.floor(district.stats.trust / 25) + Math.floor(support(parties) / 25)) });
 }
