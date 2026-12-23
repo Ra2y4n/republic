@@ -1,0 +1,581 @@
+<!doctype html><meta charset="utf-8"><title>Republic Engine Test</title>
+<meta name="claude:search" content="A plain test screen for The Republic, a turn-based political strategy game. Play twelve months: answer events, pay debts, pass policies, lobby parties and face a confidence vote.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{background:Canvas;color:CanvasText;font:16px/1.5 system-ui;max-width:44rem;margin:auto;padding:1rem}button{font:inherit;margin:3px;padding:.4rem .7rem}.g{display:flex;flex-wrap:wrap;gap:1rem}.g b{display:block;font-size:1.5rem}</style><main id="app"></main><script>
+"use strict";
+(() => {
+  // src/data/parties.json
+  var parties_default = [
+    { id: "unity", seats: 38, attitude: 1 },
+    { id: "labour", seats: 27, attitude: -1 },
+    { id: "highland", seats: 22, attitude: -1 },
+    { id: "liberal", seats: 18, attitude: 0 },
+    { id: "order", seats: 15, attitude: -2 }
+  ];
+
+  // src/data/ledger.json
+  var ledger_default = [
+    { id: "L-0001", title: "The Westmark loans", creditor: "westmark_bank", severity: 4, cost: 30, monthsLeft: 4, status: "active", renegotiations: 0 },
+    { id: "L-0002", title: "Amnesty and pensions", creditor: "army", severity: 4, cost: 20, monthsLeft: 5, status: "active", renegotiations: 0 },
+    { id: "L-0003", title: "The Deep Seven concession", creditor: "orsk_varda", severity: 5, cost: 40, monthsLeft: 7, status: "active", renegotiations: 0 },
+    { id: "L-0004", title: "The Registry", creditor: "castan", severity: 4, cost: 25, monthsLeft: 6, status: "active", renegotiations: 0 }
+  ];
+
+  // src/engine/rng.ts
+  function next(state) {
+    const s2 = state + 1831565813 | 0;
+    let t = Math.imul(s2 ^ s2 >>> 15, s2 | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return [((t ^ t >>> 14) >>> 0) / 4294967296, s2];
+  }
+  function seedFrom(text) {
+    let h = 2166136261;
+    for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return h | 0;
+  }
+
+  // src/engine/newGame.ts
+  var newGame = (seed) => ({
+    month: 1,
+    rng: seedFrom(seed),
+    treasury: 120,
+    capital: 5,
+    copper: 100,
+    stats: { economy: 45, unemployment: 55, trust: 52, stability: 44, capacity: 38 },
+    parties: parties_default,
+    ledger: ledger_default,
+    enacted: [],
+    courted: [],
+    seen: [],
+    answered: 0,
+    lastCrisis: {},
+    characterRng: seedFrom(seed + ":people"),
+    clues: {},
+    acted: [],
+    log: []
+  });
+
+  // src/engine/ledger.ts
+  function tick(entries) {
+    return entries.map((e) => {
+      if (e.status === "called_in") return { ...e, status: "disputed" };
+      if (e.status !== "active" && e.status !== "negotiated") return e;
+      const monthsLeft = Math.max(0, e.monthsLeft - 1);
+      return { ...e, monthsLeft, status: monthsLeft === 0 ? "called_in" : e.status };
+    });
+  }
+  var closed = (s2) => s2 === "fulfilled" || s2 === "expired";
+  function pay(e) {
+    return closed(e.status) ? e : { ...e, status: "fulfilled" };
+  }
+
+  // src/engine/parliament.ts
+  var share = (attitude) => Math.min(1, Math.max(0, 0.5 + 0.25 * attitude));
+  var votes = (parties) => parties.reduce((n, p) => n + p.seats * share(p.attitude), 0);
+  var support = (parties) => Math.round(votes(parties) / 120 * 100);
+  var shift = (parties, id, by) => parties.map((p) => p.id === id ? { ...p, attitude: Math.min(2, Math.max(-2, p.attitude + by)) } : p);
+
+  // src/engine/consequences.ts
+  var backer = { army: "order", westmark_bank: "liberal", orsk_varda: "highland", castan: "order" };
+  function fallout(before, after, parties) {
+    return after.reduce((ps, e) => {
+      const was = before.find((b) => b.id === e.id)?.status;
+      if (e.status !== "disputed" || was === "disputed") return ps;
+      const hit = shift(ps, backer[e.creditor] ?? "unity", -e.severity * 0.25);
+      return shift(hit, "unity", -e.severity * 0.05);
+    }, parties);
+  }
+
+  // src/engine/stats.ts
+  function applyMonthly(value, deltas) {
+    const total = Math.max(-6, Math.min(6, deltas.reduce((a, b) => a + b, 0)));
+    return Math.max(0, Math.min(100, value + total));
+  }
+  function effect(intended, capacity, roll) {
+    return intended * (capacity / 100) * (0.85 + 0.3 * roll);
+  }
+  function applyEventStats(stats, changes) {
+    const out = { ...stats };
+    for (const [k, v] of Object.entries(changes)) if (k in out) out[k] = Math.max(0, Math.min(100, out[k] + v));
+    return out;
+  }
+
+  // src/engine/economy.ts
+  var revenue = (economy, copper) => Math.round(300 * (0.55 + economy / 100) * (0.8 + 2e-3 * copper));
+  var BASE_SPENDING = 315;
+
+  // src/data/tuning.json
+  var tuning_default = { stanceShift: 0.2, courtShift: 1.2, deficitAnger: 0.01 };
+
+  // src/engine/compounding.ts
+  var unresolved = (e) => e.status === "active" || e.status === "called_in" || e.status === "disputed" || e.status === "negotiated" && e.renegotiations >= 2;
+  function crises(entries, month, lastCrisis = {}) {
+    const count = {};
+    for (const e of entries.filter(unresolved)) count[e.creditor] = (count[e.creditor] ?? 0) + 1;
+    return Object.keys(count).filter((c) => count[c] >= 3 && month - (lastCrisis[c] ?? -6) >= 6);
+  }
+
+  // src/data/characters.json
+  var characters_default = [
+    {
+      id: "castan",
+      name: "Aurel Castan",
+      competence: 82,
+      loyalty: 20,
+      loyalTo: "old network",
+      ambition: 45,
+      integrity: 18,
+      influence: 80,
+      clues: [
+        "Crates left the Interior Ministry after midnight.",
+        "He knows details of your campaign accounts."
+      ],
+      when: {
+        supportBelow: 40
+      },
+      action: {
+        text: "Castan leaks a file on a party deputy.",
+        parties: {
+          unity: -0.25
+        },
+        stats: {
+          trust: -3
+        }
+      }
+    },
+    {
+      id: "doss",
+      name: "Mirela Doss",
+      competence: 88,
+      loyalty: 65,
+      loyalTo: "the Treasury",
+      ambition: 40,
+      integrity: 72,
+      influence: 55,
+      clues: [
+        "She asks to postpone any concession review.",
+        "An archive annex bears the initials M.D."
+      ],
+      when: {
+        treasuryBelow: -120
+      },
+      action: {
+        text: "Doss resigns over the deficit.",
+        parties: {
+          liberal: -0.25
+        },
+        stats: {
+          capacity: -3
+        }
+      }
+    },
+    {
+      id: "ibarre",
+      name: "Tomas Ibarre",
+      competence: 58,
+      loyalty: 45,
+      loyalTo: "the party machine",
+      ambition: 78,
+      integrity: 32,
+      influence: 68,
+      clues: [
+        "Party receipts share one handwriting.",
+        "The concession agent attended his daughter's wedding."
+      ],
+      when: {
+        trustBelow: 45
+      },
+      action: {
+        text: "Ibarre forms a faction inside your party.",
+        parties: {
+          unity: -0.5
+        }
+      }
+    },
+    {
+      id: "vell",
+      name: "Gen. Hadrian Vell",
+      competence: 74,
+      loyalty: 70,
+      loyalTo: "the army",
+      ambition: 60,
+      integrity: 48,
+      influence: 78,
+      clues: [
+        "He will not post troops near Ardhal.",
+        "A regimental history skips four weeks of 1976."
+      ],
+      when: {
+        stabilityBelow: 35
+      },
+      action: {
+        text: "Vell sends a warning memorandum.",
+        stats: {
+          stability: -3
+        }
+      }
+    },
+    {
+      id: "orlec",
+      name: "Sanne Orlec",
+      competence: 79,
+      loyalty: 60,
+      loyalTo: "the constitution",
+      ambition: 55,
+      integrity: 62,
+      influence: 58,
+      clues: [
+        "One Highland cell is absent from her reports.",
+        "A nurse greets her by another name."
+      ],
+      when: {
+        stabilityBelow: 40
+      },
+      action: {
+        text: "Orlec warns you of unrest in time to act.",
+        stats: {
+          stability: 2
+        }
+      }
+    },
+    {
+      id: "marrane",
+      name: "Ilse Marrane",
+      competence: 76,
+      loyalty: 80,
+      loyalTo: "her readers",
+      ambition: 65,
+      integrity: 70,
+      influence: 50,
+      clues: [
+        "Her scoops quote registry formatting.",
+        "Her stories never touch Castan's allies."
+      ],
+      when: {
+        fromMonth: 7
+      },
+      action: {
+        text: "The Tide Gazette prints an expos\xE9.",
+        parties: {
+          unity: -0.25
+        },
+        stats: {
+          trust: -3
+        }
+      }
+    },
+    {
+      id: "kettary",
+      name: "Josef Kettary",
+      competence: 68,
+      loyalty: 75,
+      loyalTo: "the unions",
+      ambition: 62,
+      integrity: 60,
+      influence: 65,
+      clues: [
+        "Strike pay holds although dues are falling.",
+        "A union crate is marked as printing parts."
+      ],
+      when: {
+        party: "labour",
+        atMost: -1
+      },
+      action: {
+        text: "Kettary calls a rail stoppage.",
+        stats: {
+          economy: -3
+        }
+      }
+    },
+    {
+      id: "oru",
+      name: "Yara Tamsin Oru",
+      competence: 72,
+      loyalty: 70,
+      loyalTo: "the Highlands",
+      ambition: 58,
+      integrity: 68,
+      influence: 56,
+      clues: [
+        "She asks what can pass, never what is just.",
+        "Her draft bill leaves the percentage blank."
+      ],
+      when: {
+        party: "highland",
+        atMost: -1
+      },
+      action: {
+        text: "Oru leads a walkout from the Assembly.",
+        stats: {
+          stability: -3
+        }
+      }
+    },
+    {
+      id: "ferrow",
+      name: "Lucan Ferrow",
+      competence: 80,
+      loyalty: 55,
+      loyalTo: "his bank",
+      ambition: 72,
+      integrity: 40,
+      influence: 66,
+      clues: [
+        "He knows the month the concession was signed.",
+        "Retired colonels bank only with him."
+      ],
+      when: {
+        treasuryBelow: -150
+      },
+      action: {
+        text: "Ferrow moves capital out of the country.",
+        stats: {
+          economy: -3
+        }
+      }
+    },
+    {
+      id: "serrin",
+      name: "Nadia Serrin",
+      competence: 84,
+      loyalty: 85,
+      loyalTo: "the law",
+      ambition: 20,
+      integrity: 66,
+      influence: 60,
+      clues: [
+        "She steps aside from detention cases.",
+        "A prisoner's petition names her chambers."
+      ],
+      when: {
+        trustBelow: 40
+      },
+      action: {
+        text: "Serrin rules against the government.",
+        stats: {
+          trust: -2,
+          capacity: 1
+        }
+      }
+    }
+  ];
+
+  // src/engine/characters.ts
+  var holds = (s2, w) => (w.fromMonth === void 0 || s2.month >= w.fromMonth) && (w.supportBelow === void 0 || support(s2.parties) < w.supportBelow) && (w.trustBelow === void 0 || s2.stats.trust < w.trustBelow) && (w.stabilityBelow === void 0 || s2.stats.stability < w.stabilityBelow) && (w.treasuryBelow === void 0 || s2.treasury < w.treasuryBelow) && (w.party === void 0 || s2.parties.find((p) => p.id === w.party).attitude <= w.atMost);
+  function actCharacters(state) {
+    let s2 = state;
+    for (const c of characters_default) {
+      if (s2.acted.includes(c.id)) continue;
+      const seen = s2.clues[c.id] ?? 0;
+      if (seen >= 2) {
+        if (!holds(s2, c.when)) continue;
+        const a = c.action;
+        let parties = s2.parties;
+        for (const [id, by] of Object.entries(a.parties ?? {})) parties = shift(parties, id, by);
+        s2 = { ...s2, parties, stats: applyEventStats(s2.stats, a.stats ?? {}), acted: [...s2.acted, c.id], log: [...s2.log, `Month ${s2.month}: ${a.text}`] };
+      } else {
+        const [roll, characterRng] = next(s2.characterRng);
+        s2 = { ...s2, characterRng };
+        if (roll < 0.3) s2 = { ...s2, clues: { ...s2.clues, [c.id]: seen + 1 }, log: [...s2.log, `Month ${s2.month}: ${c.name}. ${c.clues[seen]}`] };
+      }
+    }
+    return s2;
+  }
+
+  // src/data/policies.json
+  var policies_default = [
+    { id: "tax", name: "Business and import tax", pc: 4, delay: 2, money: 45, effects: { economy: -4 }, stances: { labour: 1, highland: 1, liberal: -1 }, vote: true },
+    { id: "freeze", name: "Spending freeze", pc: 3, delay: 1, money: 20, exact: true, effects: { unemployment: 5, trust: -4 }, stances: { labour: -1, highland: -1, liberal: 1 }, vote: true },
+    { id: "share", name: "18% copper share for the Highlands", pc: 5, delay: 3, money: -14, effects: { stability: 4 }, stances: { highland: 1, order: -1 }, vote: true },
+    { id: "works", name: "Public works", pc: 4, delay: 2, money: -20, effects: { unemployment: -10, economy: 3 }, stances: { unity: 1, labour: 1, liberal: -1 }, vote: true },
+    { id: "rail", name: "Railway and port repair", pc: 4, delay: 3, money: -16, effects: { economy: 6 }, stances: { unity: 1, labour: 1, liberal: 1 }, vote: true },
+    { id: "civil", name: "Civil service and statistics", pc: 3, delay: 4, money: -8, effects: { capacity: 8 }, stances: { unity: 1, liberal: 1 }, vote: false }
+  ];
+
+  // src/engine/turn.ts
+  var find = (id) => policies_default.find((p) => p.id === id);
+  var BORROWING_LIMIT = -150;
+  function propose(s2, id) {
+    const p = find(id);
+    if (p.money < 0 && s2.treasury < BORROWING_LIMIT || s2.capital < p.pc || s2.enacted.some((e) => e.id === id)) return s2;
+    const capital = s2.capital - p.pc;
+    const stances = Object.entries(p.stances);
+    const forVote = stances.reduce((ps, [party, v]) => shift(ps, party, v), s2.parties);
+    if (p.vote && votes(forVote) < 61) return { ...s2, capital };
+    const parties = stances.reduce((ps, [party, v]) => shift(ps, party, v * tuning_default.stanceShift), s2.parties);
+    return { ...s2, capital, parties, enacted: [...s2.enacted, { id, wait: p.delay, left: 3 }] };
+  }
+  function payDebt(s2, id) {
+    const e = s2.ledger.find((x) => x.id === id);
+    if (!e || e.status === "fulfilled" || e.status === "disputed" || s2.treasury - e.cost < BORROWING_LIMIT) return s2;
+    return {
+      ...s2,
+      treasury: s2.treasury - e.cost,
+      ledger: s2.ledger.map((x) => x.id === id ? pay(x) : x),
+      parties: shift(s2.parties, backer[e.creditor] ?? "unity", 0.25)
+    };
+  }
+  function courtParty(s2, party) {
+    if (s2.capital < 3 || s2.courted.includes(party)) return s2;
+    return { ...s2, capital: s2.capital - 3, courted: [...s2.courted, party], parties: shift(s2.parties, party, tuning_default.courtShift) };
+  }
+  function confidenceVote(s2) {
+    let rng = s2.rng;
+    return Math.round(s2.parties.reduce((total, p) => {
+      const [roll, n] = next(rng);
+      rng = n;
+      return total + p.seats * Math.min(1, Math.max(0, share(p.attitude) + (roll - 0.5) * 0.1));
+    }, 0));
+  }
+  function endMonth(s2) {
+    let rng = s2.rng, money = revenue(s2.stats.economy, s2.copper) - BASE_SPENDING;
+    const deltas = { economy: [], unemployment: [], trust: [], stability: [], capacity: [] };
+    const enacted = s2.enacted.map((e) => {
+      const p = find(e.id);
+      if (e.wait > 0) {
+        if (p.money < 0) money += p.money;
+        return { ...e, wait: e.wait - 1 };
+      }
+      money += p.money > 0 && !p.exact ? p.money * (s2.stats.capacity / 100) : p.money;
+      if (e.left === 0) return e;
+      for (const [stat, v] of Object.entries(p.effects)) {
+        const [roll, n] = next(rng);
+        rng = n;
+        deltas[stat].push(effect(v / 3, s2.stats.capacity, roll));
+      }
+      return { ...e, left: e.left - 1 };
+    });
+    const treasury = s2.treasury + money;
+    if (treasury < 0) {
+      deltas.trust.push(-3);
+      deltas.stability.push(-3);
+    }
+    if (s2.month === 6 || s2.month === 7) deltas.economy.push(-4);
+    else if (s2.stats.economy < 45) deltas.economy.push(1);
+    if (s2.stats.economy < 40) deltas.unemployment.push(2);
+    if (s2.stats.unemployment > 65) deltas.stability.push(-1);
+    const stats = { ...s2.stats };
+    for (const k of Object.keys(stats)) stats[k] = applyMonthly(stats[k], deltas[k]);
+    let ledger = tick(s2.ledger);
+    if (treasury < BORROWING_LIMIT && !ledger.some((e) => e.id === "lender-review")) {
+      ledger = [...ledger, { id: "lender-review", title: "Emergency lender review", creditor: "westmark_bank", severity: 4, monthsLeft: 2, cost: 60, status: "active", renegotiations: 0 }];
+    }
+    const lastCrisis = { ...s2.lastCrisis };
+    for (const creditor of crises(ledger, s2.month, lastCrisis)) {
+      lastCrisis[creditor] = s2.month;
+      stats.stability = Math.max(0, stats.stability - 8);
+    }
+    const month = s2.month + 1;
+    let parties = fallout(s2.ledger, ledger, s2.parties);
+    if (support(parties) > 0 && stats.trust < 35) parties = shift(parties, "unity", -0.1);
+    if (treasury < -100) for (const p of ["unity", "liberal"]) parties = shift(parties, p, -tuning_default.deficitAnger);
+    return actCharacters({
+      ...s2,
+      month,
+      rng,
+      treasury,
+      enacted,
+      stats,
+      ledger,
+      parties,
+      lastCrisis,
+      copper: month === 6 ? 72 : month > 7 ? Math.min(100, s2.copper + 6) : s2.copper,
+      capital: Math.min(12, s2.capital + 2 + Math.floor(stats.trust / 25) + Math.floor(support(parties) / 25))
+    });
+  }
+
+  // src/data/events.json
+  var events_default = [
+    { id: "E04", title: "The signalman's demand", when: { from: 2 }, choices: [
+      { label: "Promise a wage council", parties: { labour: 1 }, debt: { title: "Wage council", creditor: "unions", severity: 3, monthsLeft: 5, cost: 15 } },
+      { label: "Refuse", parties: { labour: -0.5 } }
+    ] },
+    { id: "E05", title: "A blank percentage", when: { from: 3 }, choices: [
+      { label: "Pledge a copper bill", parties: { highland: 1 }, debt: { title: "Highland pledge", creditor: "highlands", severity: 3, monthsLeft: 6, cost: 30 } },
+      { label: "Offer roads instead", treasury: -10, parties: { highland: 0.5 } },
+      { label: "Refuse", parties: { highland: -0.5 }, stats: { stability: -3 } }
+    ] },
+    { id: "E06", title: "Pensions fall due", when: { from: 4, treasuryBelow: 90 }, choices: [
+      { label: "Pay the officers first", treasury: -8, parties: { order: 0.25 }, stats: { capacity: -1 } },
+      { label: "Pay everyone in turn", parties: { order: -0.5 } }
+    ] },
+    { id: "E14", title: "The banker's offer", when: { from: 2, treasuryBelow: 60 }, choices: [
+      { label: "Accept 50 million", treasury: 50, debt: { title: "Ferrow bridge loan", creditor: "ferrow", severity: 3, monthsLeft: 4, cost: 55 } },
+      { label: "Decline", parties: { liberal: -0.25 } }
+    ] },
+    { id: "C02", title: "The line stops", when: { from: 7 }, choices: [
+      { label: "Negotiate", treasury: -15, parties: { labour: 0.5 } },
+      { label: "Run trains by decree", parties: { labour: -1 }, stats: { trust: -3 } },
+      { label: "Send troops", stats: { stability: 5, trust: -10 }, parties: { labour: -1.5 } }
+    ] }
+  ];
+
+  // src/engine/events.ts
+  function currentEvent(s2) {
+    if (s2.answered === s2.month) return void 0;
+    return events_default.find((e) => {
+      const w = e.when;
+      return !s2.seen.includes(e.id) && s2.month >= w.from && (w.treasuryBelow === void 0 || s2.treasury < w.treasuryBelow);
+    });
+  }
+  function choose(s2, index) {
+    const event = currentEvent(s2);
+    const c = event?.choices[index];
+    if (!event || !c) return s2;
+    let parties = s2.parties;
+    for (const [id, by] of Object.entries(c.parties ?? {})) parties = shift(parties, id, by);
+    const ledger = c.debt ? [...s2.ledger, { ...c.debt, id: `${event.id}-${s2.month}`, status: "active", renegotiations: 0 }] : s2.ledger;
+    return {
+      ...s2,
+      parties,
+      ledger,
+      stats: applyEventStats(s2.stats, c.stats ?? {}),
+      treasury: s2.treasury + (c.treasury ?? 0),
+      seen: [...s2.seen, event.id],
+      answered: s2.month
+    };
+  }
+
+  // demo/main.ts
+  var s = newGame("meren-1980");
+  var result = "";
+  var app = document.getElementById("app");
+  var btn = (act, arg, label, off = false) => `<button data-a="${act}" data-v="${arg}" ${off || result && act !== "new" ? "disabled" : ""}>${label}</button>`;
+  function render() {
+    const e = currentEvent(s);
+    const stats = Object.entries({ ...s.stats, support: support(s.parties) }).map(([k, v]) => `<div>${k}<b>${Math.round(v)}</b></div>`).join("");
+    app.innerHTML = `<h1>The Republic: engine test</h1>
+<p>Month ${s.month} of 12. Treasury ${Math.round(s.treasury)}m. Political capital ${s.capital}.</p><div class="g">${stats}</div>
+${result ? `<h2>${result}</h2>` : s.month >= 12 ? btn("vote", "", "Call the confidence vote") : e ? `<h2>${e.title}</h2>${e.choices.map((c, i) => btn("event", i, c.label)).join("")}` : btn("next", "", "End month")}
+<h2>Debts</h2>${s.ledger.map((d) => `<p>${d.title}: ${d.status.replace("_", " ")} ${d.status === "fulfilled" || d.status === "disputed" ? "" : btn("pay", d.id, `Pay ${d.cost}m`)}</p>`).join("")}
+<h2>Policies</h2>${policies_default.map((p) => btn("policy", p.id, `${p.name} (${p.pc})`, s.capital < p.pc || s.enacted.some((x) => x.id === p.id))).join("")}
+<h2>Lobby a party (3 capital, once each)</h2>${s.parties.map((p) => btn("court", p.id, `${p.id}: ${p.attitude.toFixed(1)}`, s.capital < 3 || s.courted.includes(p.id))).join("")}
+<h2>Clues and actions</h2>${[...s.log].reverse().map((l) => `<p>${l}</p>`).join("") || "<p>Nothing observed yet.</p>"}
+<hr>${btn("new", "", "New game")}`;
+  }
+  app.addEventListener("click", (ev) => {
+    const { a, v = "" } = ev.target.dataset;
+    if (!a) return;
+    if (a === "next") s = endMonth(s);
+    if (a === "event") s = choose(s, Number(v));
+    if (a === "pay") s = payDebt(s, v);
+    if (a === "court") s = courtParty(s, v);
+    if (a === "policy") {
+      const before = s.enacted.length;
+      s = propose(s, v);
+      if (s.enacted.length === before) s = { ...s, log: [...s.log, `Month ${s.month}: the ${v} proposal did not pass.`] };
+    }
+    if (a === "vote") {
+      const n = confidenceVote(s);
+      result = `${n} votes of 120. ${n >= 61 ? "You survive." : "You lose the Assembly."}`;
+    }
+    if (a === "new") {
+      s = newGame(String(Date.now()));
+      result = "";
+    }
+    render();
+  });
+  render();
+})();
+</script>

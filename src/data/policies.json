@@ -1,0 +1,14 @@
+[
+ {"id":"tax","name":"Business and import tax","pc":4,"delay":2,"money":36,"effects":{"economy":-8,"trust":-4},"stances":{"labour":1,"highland":1,"liberal":-2},"vote":true},
+ {"id":"freeze","name":"Spending freeze","pc":3,"delay":1,"money":20,"exact":true,"effects":{"unemployment":5,"trust":-4},"stances":{"labour":-1,"highland":-1,"liberal":1},"vote":true},
+ {"id":"share","name":"18% copper share for the Highlands","pc":5,"delay":3,"money":-14,"effects":{"stability":4},"stances":{"highland":1,"order":-1},"vote":true},
+ {"id":"works","name":"Public works","pc":4,"delay":2,"money":-9,"temporary":true,"effects":{"unemployment":-20,"economy":12,"trust":8},"stances":{"unity":1,"labour":2,"liberal":-1},"vote":true},
+ {"id":"rail","name":"Railway and port repair","pc":4,"delay":3,"money":-7,"temporary":true,"effects":{"economy":16,"stability":5},"stances":{"unity":1,"labour":1,"liberal":1},"vote":true},
+ {"id":"civil","name":"Civil service and statistics","pc":3,"delay":3,"money":-4,"temporary":true,"effects":{"capacity":16},"stances":{"unity":1,"liberal":1},"vote":false},
+ {"id":"customs","name":"Customs modernization","pc":4,"delay":2,"money":20,"effects":{"capacity":5,"economy":3},"stances":{"unity":1,"liberal":1,"order":-1},"vote":true},
+ {"id":"audit","name":"Independent public accounts office","pc":3,"delay":1,"money":-5,"effects":{"trust":10,"capacity":4},"stances":{"liberal":2,"unity":-1,"order":-1},"vote":true},
+ {"id":"clinic","name":"Rural health and education grants","pc":4,"delay":1,"money":-12,"effects":{"trust":8,"stability":5},"stances":{"highland":2,"labour":1,"liberal":-1},"vote":true},
+ {"id":"export","name":"Diversify export industries","pc":4,"delay":3,"money":25,"effects":{"economy":12,"unemployment":-8},"stances":{"unity":1,"liberal":1,"labour":1},"vote":true},
+ {"id":"devolve","name":"Municipal autonomy charter","pc":4,"delay":2,"money":-5,"effects":{"stability":8,"trust":5},"stances":{"highland":2,"order":-2},"vote":true},
+ {"id":"procurement","name":"Open tender procurement","pc":3,"delay":2,"money":10,"effects":{"trust":5,"capacity":7},"stances":{"liberal":1,"unity":-1,"order":-1},"vote":false}
+]

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: republic
+    runtime: static
+    buildCommand: node scripts/build.mjs
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.17.0

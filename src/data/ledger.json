@@ -1,0 +1,6 @@
+[
+ {"id":"L-0001","title":"The Westmark loans","creditor":"westmark_bank","severity":4,"cost":30,"monthsLeft":4,"status":"active","renegotiations":0},
+ {"id":"L-0002","title":"Amnesty and pensions","creditor":"army","severity":4,"cost":20,"monthsLeft":5,"status":"active","renegotiations":0},
+ {"id":"L-0003","title":"The Deep Seven concession","creditor":"orsk_varda","severity":5,"cost":40,"monthsLeft":7,"status":"active","renegotiations":0},
+ {"id":"L-0004","title":"The Registry","creditor":"castan","severity":4,"cost":25,"monthsLeft":6,"status":"active","renegotiations":0,"visibility":"sealed"}
+]

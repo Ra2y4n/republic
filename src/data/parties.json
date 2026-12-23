@@ -1,0 +1,7 @@
+[
+ {"id":"unity","seats":38,"attitude":1},
+ {"id":"labour","seats":27,"attitude":-1},
+ {"id":"highland","seats":22,"attitude":-1},
+ {"id":"liberal","seats":18,"attitude":0},
+ {"id":"order","seats":15,"attitude":-2}
+]

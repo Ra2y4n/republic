@@ -1,0 +1,34 @@
+# The Republic
+
+Power has a price.
+
+`npm install`, then `npm test` and `npm run typecheck`.
+
+- `src/engine`: pure game logic
+- `src/data`: game content
+- `prototype`: playable single-page version (open in a browser)
+
+## Current web preview
+
+Requires Node 24. Run `npm run build` and `npm start`, then visit `http://localhost:4173`.
+Alternatively open `dist/play.html` directly for the offline browser game. The new command room uses the TypeScript engine; the original illustrated prototype is preserved at `dist/original.html`.
+
+Progress is saved locally in the browser. This is a playable development milestone, not the complete campaign. Render deployment configuration is in `render.yaml`.
+
+## Milestone 2: the domestic campaign
+
+- Ledger entries preserve their origin and timeline. Settlement, negotiation, refusal, missed deadlines, and exposure have persistent consequences. Sealed files are revealed through intelligence or when called in.
+- The Treasury shows a forecast and the prior month's accounts. Unpaid commitments at the borrowing ceiling become arrears rather than unlimited cash deficits.
+- Twelve policies, eight events, a twelve-month term and a legacy report are playable. Additional content is provisional until the full design bible can be reconciled.
+- `npm run smoke` checks deterministic replay, ledger behavior, the borrowing ceiling, 100 seeded campaigns, and offline UI interactions without third-party packages.
+- `npm run build && npm run balance` tests five automatic strategies. Balance is not final: stronger strategies currently win too reliably.
+
+## Milestone 3: international affairs
+
+- The Foreign Ministry offers six initiatives: Western and Eastern financing, regional trade, non-alignment, and diplomatic envoys.
+- One initiative per month consumes political capital. Loans create recorded international obligations; paying or disputing foreign creditors affects relations.
+- Competing aid packages cause ongoing diplomatic pressure. Sanctions activate below 25 relationship points and lift at 40; restrictions reduce monthly revenue and regional trade adds revenue.
+- Saved domestic campaigns automatically gain the initial diplomatic state when the Foreign Ministry is accessed. New campaigns contain it from the start.
+- The offline smoke test covers foreign loans, restrictions, relief, diplomacy action limits and the interactive UI path.
+
+Still pending: final difficulty and pacing tuning, more events, a full character relationship system, war and occupation, visual browser QA, Git history/push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
