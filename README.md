@@ -46,4 +46,12 @@ Progress is saved locally in the browser. This is a playable development milesto
 - Local conditions affect tax revenue, stability and administration costs. The Treasury and dispatch archive expose these consequences. The final legacy report also measures regional confidence, services, conflict duration and unresolved districts.
 - The regional names and thresholds are provisional; this is a political simulation, not a tactical map.
 
-Still pending: final difficulty and pacing tuning, more events, a full character relationship system, expanded regional content and map visualization, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
+## Milestone 6: people and promises
+
+- Ten individual dossiers track working relationships, institutional allegiance, competence, influence, archival clues and recorded interventions.
+- Private audiences improve rapport. Civilian archive reviews uncover missing clues and may expose sealed obligations. Both consume political capital.
+- A funding promise improves political support immediately but creates a permanent ledger obligation due within three months. Fulfilment improves rapport; refusal or a missed deadline causes a lasting relationship penalty, applied only once.
+- Rapport changes the impact of factional actions, without undermining independent judicial or media oversight.
+- Existing saves gain the new system automatically. The offline tests exercise the political consultation and ledger paths.
+
+Still pending: final difficulty and pacing tuning, more events, expanded regional content and map visualization, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.

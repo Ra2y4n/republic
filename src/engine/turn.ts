@@ -46,11 +46,11 @@ export function payDebt(s: State, id: string): State {
   const e = s.ledger.find((x) => x.id === id);
   if (!e || !open(e) || !visible(e) || s.month > 12 || s.treasury - e.cost < BORROWING_LIMIT) return s;
   const ledger = s.ledger.map((x) => (x.id === id ? note(pay(x), s.month, `Settled for ${x.cost}m.`) : x));
-  return {
+  return reconcilePromises({
     ...s, treasury: s.treasury - e.cost,
     ledger, diplomacy: foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month),
     parties: shift(s.parties, backer[e.creditor] ?? "unity", 0.25),
-  };
+  });
 }
 
 /** A formal rejection applies the political fallout immediately, exactly once. */
@@ -58,7 +58,7 @@ export function refuseDebt(s: State, id: string): State {
   const e = s.ledger.find(x => x.id === id);
   if (!e || !open(e) || !visible(e) || s.month > 12) return s;
   const ledger = s.ledger.map(x => x.id === id ? note(refuse(x), s.month, "Government formally refused the obligation.") : x);
-  return { ...s, ledger, diplomacy: foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month), parties: fallout(s.ledger, ledger, s.parties) };
+  return reconcilePromises({ ...s, ledger, diplomacy: foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month), parties: fallout(s.ledger, ledger, s.parties) });
 }
 
 /** A negotiation costs two capital even when it fails; repeat requests worsen terms. */
