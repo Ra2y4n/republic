@@ -38,4 +38,12 @@ Progress is saved locally in the browser. This is a playable development milesto
 - Conflict reduces the economy, public trust and stability, increases monthly expenditure, and records relief and military obligations. Ceasefires create reconstruction commitments. The system is abstract and has no tactical battles.
 - The Treasury includes security expenditure and the smoke tests cover directives, budget costs, ceasefires, permanent obligations, and UI interactions.
 
-Still pending: final difficulty and pacing tuning, more events, a full character relationship system, territorial strategy and occupation, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
+## Milestone 5: regional administration
+
+- Four districts track local trust, services, administrative access and civilian, contested, interim or autonomous status.
+- The Regional Council provides five decisions, with costs, prerequisites and a single authorization per month. Reconstruction grants create lasting obligations.
+- Ongoing conflict disrupts frontier administration; a ceasefire moves the district to interim administration. Civilian restoration requires adequate confidence, public services and access.
+- Local conditions affect tax revenue, stability and administration costs. The Treasury and dispatch archive expose these consequences.
+- The regional names and thresholds are provisional; this is a political simulation, not a tactical map.
+
+Still pending: final difficulty and pacing tuning, more events, a full character relationship system, expanded regional content and map visualization, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
