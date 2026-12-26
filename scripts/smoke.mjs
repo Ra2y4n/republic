@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { newGame } from '../dist/src/engine/newGame.js';
 import { endMonth, payDebt, refuseDebt, negotiateDebt, forecast, confidenceVote, propose, courtParty } from '../dist/src/engine/turn.js';
-import { currentEvent, choose } from '../dist/src/engine/events.js';
+import { currentEvent, choose, eventChoiceReason } from '../dist/src/engine/events.js';
 import { legacy } from '../dist/src/engine/legacy.js';
 import { tick } from '../dist/src/engine/ledger.js';
 import { conductDiplomacy, diplomacyOf, foreignMonth, foreignActionReason } from '../dist/src/engine/diplomacy.js';
@@ -109,12 +109,14 @@ const trade=conductDiplomacy({...s,diplomacy:{...diplomacyOf(s),relations:{westm
 assert.equal(forecast(trade).trade,12);
 const oldSave={...s};delete oldSave.diplomacy;
 assert.deepEqual(diplomacyOf(oldSave),diplomacyOf(s));
+const pension={...s,month:4,treasury:-150,seen:['E04','E05']};
+assert.equal(currentEvent(pension).id,'E06');assert(eventChoiceReason(pension,0));assert.equal(choose(pension,0),pension);assert.equal(choose(pension,1).answered,4);
 const distressed={...s,treasury:-150,stats:{...s.stats,economy:15}};
 const b=forecast(distressed);assert(b.arrears>0);
 const arrears=endMonth(distressed);assert.equal(arrears.treasury,-150);
 assert(arrears.ledger.some(d=>d.origin==='crisis'&&d.id==='arrears-1'));
 assert.equal(arrears.lastBudget.arrears,b.arrears);
-const play=seed=>{let state=newGame(seed);while(state.month<=12){const event=currentEvent(state);if(event)state=choose(state,0);state=endMonth(state);assert(state.treasury>=-150);}return state;};
+const play=seed=>{let state=newGame(seed);while(state.month<=12){const event=currentEvent(state);if(event)state=choose(state,event.choices.findIndex((_,i)=>!eventChoiceReason(state,i)));state=endMonth(state);assert(state.treasury>=-150);}return state;};
 const final=play('repeat');assert.deepEqual(final,play('repeat'));
 assert.equal(final.month,13);assert.equal(endMonth(final),final);assert.equal(currentEvent(final),undefined);
 assert(final.ledger.length>=4);assert(final.ledger.every(d=>d.history?.length));
@@ -156,7 +158,7 @@ act('person','oru/pledge');assert(saved.state.ledger.some(d=>d.id==='pledge-oru'
 assert(app.innerHTML.includes('Funding promise: Active'));
 act('tab','Ledger of Power');act('pay','pledge-oru');assert.equal(saved.state.people.relations.oru,95);
 act('tab','Briefing');
-while(saved.state.month<=12){if(currentEvent(saved.state))act('event','0');else act('next');}
+while(saved.state.month<=12){if(currentEvent(saved.state))act('event',String(currentEvent(saved.state).choices.findIndex((_,i)=>!eventChoiceReason(saved.state,i))));else act('next');}
 act('vote');assert(app.innerHTML.includes('Legacy report'));
 assert(saved.result!==null);
 assert(app.innerHTML.includes('Unresolved districts'));

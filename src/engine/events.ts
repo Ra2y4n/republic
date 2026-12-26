@@ -17,10 +17,16 @@ export function currentEvent(s: State) {
     return !s.seen.includes(e.id) && s.month >= w.from && (w.treasuryBelow === undefined || s.treasury < w.treasuryBelow);
   });
 }
+export function eventChoiceReason(s:State,index:number):string|null {
+  const choice=currentEvent(s)?.choices[index] as Choice|undefined;
+  if(!choice)return "No such cabinet choice.";
+  if(s.treasury+(choice.treasury??0)<-150)return "Insufficient borrowing capacity.";
+  return null;
+}
 export function choose(s: State, index: number): State {
   const event = currentEvent(s);
   const c = event?.choices[index] as Choice | undefined;
-  if (!event || !c) return s;
+  if (!event || !c || eventChoiceReason(s,index)) return s;
   let parties = s.parties;
   for (const [id, by] of Object.entries(c.parties ?? {})) parties = shift(parties, id, by);
   const ledger: Entry[] = c.debt
