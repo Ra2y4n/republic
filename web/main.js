@@ -21,7 +21,7 @@ let record = initial(), tab = tabs[0], message = '', selectedRegion = 'meren', s
 try { const saved = JSON.parse(localStorage.getItem(key)); if(saved?.version===1 && saved.state?.ledger && saved.state?.parties) record=saved; } catch {}
 const escape = x => String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const title = x => x.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
-const button = (label, action, value='', disabled=false, cls='') => `<button class="${cls}" data-action="${action}" data-value="${escape(value)}" ${disabled?'disabled':''}>${escape(label)}</button>`;
+const button = (label, action, value='', disabled=false, cls='') => `<button class="${cls}" data-action="${action}" data-value="${escape(value)}" ${disabled?'disabled':''} ${action==='tab'&&value===tab?'aria-current="page"':''}>${escape(label)}</button>`;
 const money = n => `${Math.round(n).toLocaleString('en-US')}m`;
 const log = (s,text) => ({...s,log:[...s.log,`Month ${s.month}: ${text}`]});
 const save = () => { try { localStorage.setItem(key,JSON.stringify({...record,version:1})); } catch { message='Browser storage unavailable; progress is kept for this session.'; } };
