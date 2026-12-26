@@ -9,6 +9,7 @@ import { currentEvent, choose, eventChoiceReason } from './src/engine/events.js'
 import { support, share } from './src/engine/parliament.js';
 import policies from './src/data/policies.js';
 import characters from './src/data/characters.js';
+import { parseSave } from './save.js';
 
 const app = document.querySelector('#app');
 const key = 'republic-command-room-v1';
@@ -18,7 +19,7 @@ const names = { economy:'Economic health', unemployment:'Unemployment', trust:'P
 const creditors = {...Object.fromEntries(characters.map(c=>[c.id,c.name])),westmark_bank:'Westmark Bank',army:'Armed forces',orsk_varda:'Orsk Varda',castan:'Aurel Castan',unions:'Trade unions',highlands:'Highland representatives',ferrow:'Ferrow Bank'};
 const initial = () => ({state:newGame('meren-1980'),result:null});
 let record = initial(), tab = tabs[0], message = '', selectedRegion = 'meren', selectedPerson = 'castan';
-try { const saved = JSON.parse(localStorage.getItem(key)); if(saved?.version===1 && saved.state?.ledger && saved.state?.parties) record=saved; } catch {}
+try { const raw=localStorage.getItem(key); if(raw) record=parseSave(raw); } catch { message='Saved campaign could not be restored; a fresh presidency has opened.'; }
 const escape = x => String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const title = x => x.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const button = (label, action, value='', disabled=false, cls='') => `<button class="${cls}" data-action="${action}" data-value="${escape(value)}" ${disabled?'disabled':''} ${action==='tab'&&value===tab?'aria-current="page"':''}>${escape(label)}</button>`;
