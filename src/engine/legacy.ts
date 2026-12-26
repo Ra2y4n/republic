@@ -8,6 +8,7 @@ export function legacy(s: State, votes: number) {
   const fulfilled = s.ledger.filter(d => d.status === "fulfilled");
   const disputed = s.ledger.filter(d => d.status === "disputed");
   const outstanding = s.ledger.filter(open);
+  const expired = s.ledger.filter(d => d.status === "expired");
   const debtBurden = outstanding.reduce((n,d) => n + d.cost, 0);
   const institutionalCost = disputed.reduce((n,d) => n + d.severity, 0);
   const survived = votes >= 61;
@@ -23,5 +24,5 @@ export function legacy(s: State, votes: number) {
     - 1.5 * institutionalCost - Math.max(0, debtBurden - s.treasury) / 20
     + fulfilled.length * 2 + regionalAdjustment - administrationCost)));
   const verdict = !survived ? "A government defeated" : score >= 60 ? "A republic strengthened" : score >= 40 ? "A fragile mandate" : "Power without peace";
-  return { votes, survived, score, verdict, fulfilled: fulfilled.length, disputed: disputed.length, outstanding: outstanding.length, debtBurden, institutionalCost, regionalTrust, regionalServices, unresolvedRegions, conflictMonths, administrationCost };
+  return { votes, survived, score, verdict, fulfilled: fulfilled.length, disputed: disputed.length, outstanding: outstanding.length, expired: expired.length, debtBurden, institutionalCost, regionalTrust, regionalServices, unresolvedRegions, conflictMonths, administrationCost };
 }

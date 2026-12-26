@@ -172,3 +172,5 @@ assert.equal(saved.state.diplomacy.lastActionMonth,1);
 console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, defense and ceasefires, regional governance, political consultations, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');
 
 const closedDebt={...s.ledger[0],status:'disputed'}; assert.equal(pay(closedDebt),closedDebt); assert.equal(refuse(closedDebt),closedDebt); assert.equal(renegotiate(closedDebt,2,0),closedDebt);
+
+assert.equal(legacy({...s,ledger:[{...s.ledger[0],status:'expired'}]},70).expired,1);
