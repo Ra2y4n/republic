@@ -460,5 +460,43 @@
         }
       }
     ]
+  },
+  {
+    "id": "C36",
+    "title": "The provinces petition the capital",
+    "when": {
+      "from": 9,
+      "stabilityBelow": 40,
+      "priority": 2
+    },
+    "choices": [
+      {
+        "label": "Fund a public listening commission",
+        "treasury": -9,
+        "stats": {
+          "trust": 5,
+          "stability": 3
+        }
+      },
+      {
+        "label": "Promise a regional charter review",
+        "parties": {
+          "highland": 0.5
+        },
+        "debt": {
+          "title": "Regional charter review",
+          "creditor": "highlands",
+          "severity": 3,
+          "monthsLeft": 2,
+          "cost": 14
+        }
+      },
+      {
+        "label": "Refer the petition to the next government",
+        "stats": {
+          "stability": -4
+        }
+      }
+    ]
   }
 ]
