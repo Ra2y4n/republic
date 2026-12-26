@@ -421,5 +421,44 @@
         }
       }
     ]
+  },
+  {
+    "id": "C35",
+    "title": "Civil service salary review",
+    "when": {
+      "from": 8,
+      "treasuryBelow": 25,
+      "priority": 2
+    },
+    "choices": [
+      {
+        "label": "Commit to salary arrears relief",
+        "treasury": -12,
+        "stats": {
+          "capacity": 4,
+          "trust": 2
+        }
+      },
+      {
+        "label": "Offer a deferred payroll agreement",
+        "debt": {
+          "title": "Civil service payroll agreement",
+          "creditor": "unions",
+          "severity": 3,
+          "monthsLeft": 2,
+          "cost": 18
+        },
+        "stats": {
+          "capacity": 2
+        }
+      },
+      {
+        "label": "Freeze the review until next year",
+        "stats": {
+          "capacity": -5,
+          "trust": -3
+        }
+      }
+    ]
   }
 ]
