@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
-    "smoke": "node scripts/build.mjs && node scripts/smoke.mjs"
+    "smoke": "node scripts/build.mjs && node scripts/smoke.mjs && node scripts/save-test.mjs"
   },
   "devDependencies": {
     "typescript": "5.6.3",
