@@ -8,3 +8,5 @@
 .archive-scroll{overflow:auto}.archive-table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}.archive-table th,.archive-table td{padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.archive-table th:first-child{text-align:left}.archive-table thead th{color:var(--gold);font-size:12px}.archive-table tbody th{font-weight:500}
 
 @media(max-width:480px){.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions .date{font-size:11px}.brand h1{font-size:18px}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}} @media(forced-colors:active){.track,.progress i,.map-region{border:1px solid CanvasText}.track i,.progress i.on{background:Highlight}.sidebar button.active,.map-region.selected{outline:2px solid Highlight}}
