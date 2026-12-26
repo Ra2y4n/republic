@@ -41,6 +41,10 @@ export function policyReason(s: State, id: string): string|null {
   if(s.capital<p.pc)return "Insufficient political capital.";
   return null;
 }
+export function projectedPolicyVotes(s:State,id:string):number|null {
+  const p=find(id);if(!p||!p.vote)return null;
+  return votes(Object.entries(p.stances).reduce((ps,[party,v])=>shift(ps,party,v),s.parties));
+}
 export function propose(s: State, id: string): State {
   const p = find(id);
   // Past the borrowing limit nothing new that costs money can be started.
