@@ -13,6 +13,7 @@ import { defenseBudget, securityMonth, type Defense } from "./defense";
 import { regionalBudget, regionalMonth, type Regions } from "./regions";
 import { reconcilePromises, type People } from "./people";
 export type Stat = "economy" | "unemployment" | "trust" | "stability" | "capacity";
+export interface MonthlyRecord {month:number;treasury:number;trust:number;stability:number;economy:number;support:number;openDebts:number}
 export interface State {
   month: number; rng: number; treasury: number; capital: number; copper: number;
   stats: Record<Stat, number>; ledger: Entry[]; parties: Party[];
@@ -25,6 +26,7 @@ export interface State {
   defense?: Defense;
   regions?: Regions;
   people?: People;
+  monthlyRecords?: MonthlyRecord[];
 }
 const find = (id: string) => policies.find((p) => p.id === id)!;
 
@@ -165,7 +167,8 @@ export function endMonth(s: State): State {
   const diplomacy = foreignMonth(foreignLedger(s.ledger, ledger, diplomacyOf(s), s.month), s.month);
   const security = securityMonth({ ...s, rng, treasury, enacted, stats, ledger, parties, lastCrisis, lastBudget: budget, diplomacy });
   const district = regionalMonth(security);
-  return actCharacters({ ...reconcilePromises(district), month,
+  const nextState=actCharacters({ ...reconcilePromises(district), month,
     copper: month === 6 ? 72 : month > 7 ? Math.min(100, s.copper + 6) : s.copper,
     capital: Math.min(12, s.capital + 2 + Math.floor(district.stats.trust / 25) + Math.floor(support(parties) / 25)) });
+  return {...nextState,monthlyRecords:[...(s.monthlyRecords??[]),{month:s.month,treasury:nextState.treasury,trust:nextState.stats.trust,stability:nextState.stats.stability,economy:nextState.stats.economy,support:support(nextState.parties),openDebts:nextState.ledger.filter(open).length}]};
 }

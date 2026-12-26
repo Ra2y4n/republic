@@ -122,6 +122,7 @@ assert(arrears.ledger.some(d=>d.origin==='crisis'&&d.id==='arrears-1'));
 assert.equal(arrears.lastBudget.arrears,b.arrears);
 const play=seed=>{let state=newGame(seed);while(state.month<=12){const event=currentEvent(state);if(event)state=choose(state,event.choices.findIndex((_,i)=>!eventChoiceReason(state,i)));state=endMonth(state);assert(state.treasury>=-150);}return state;};
 const final=play('repeat');assert.deepEqual(final,play('repeat'));
+assert.equal(final.monthlyRecords.length,12);assert.equal(final.monthlyRecords[11].treasury,final.treasury);
 assert.equal(final.month,13);assert.equal(endMonth(final),final);assert.equal(currentEvent(final),undefined);
 assert(final.ledger.length>=4);assert(final.ledger.every(d=>d.history?.length));
 const report=legacy(final,confidenceVote(final));assert(report.score>=0&&report.score<=100);
