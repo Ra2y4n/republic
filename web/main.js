@@ -78,7 +78,9 @@ function regionalCouncil(s){
 function termArchive(s){
   const records=s.monthlyRecords??[];
   const rows=records.map(r=>'<tr><th scope="row">'+months[r.month-1]+'</th><td>'+money(r.treasury)+'</td><td>'+Math.round(r.trust)+'%</td><td>'+Math.round(r.stability)+'%</td><td>'+Math.round(r.economy)+'%</td><td>'+Math.round(r.support)+'%</td><td>'+r.openDebts+'</td></tr>').join('');
-  return panel("Presidential archive","Monthly record",records.length?'<div class="archive-scroll"><table class="archive-table"><thead><tr><th>Month</th><th>Treasury</th><th>Trust</th><th>Stability</th><th>Economy</th><th>Assembly</th><th>Open debts</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="empty">Close the first month to record its results.</p>');
+  const first=records[0],last=records.at(-1);const delta=(last,first)=>{const n=Math.round(last-first);return (n>0?'+':'')+n;};
+  const summary=first&&last?'<p class="notice">Since first close: trust '+delta(last.trust,first.trust)+' pp / economy '+delta(last.economy,first.economy)+' pp / treasury '+delta(last.treasury,first.treasury)+'m</p>':'';
+  return panel("Presidential archive","Monthly record",summary+(records.length?'<div class="archive-scroll"><table class="archive-table"><thead><tr><th>Month</th><th>Treasury</th><th>Trust</th><th>Stability</th><th>Economy</th><th>Assembly</th><th>Open debts</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="empty">Close the first month to record its results.</p>'));
 }
 function intelligence(s){
   const p=peopleOf(s), c=characters.find(c=>c.id===selectedPerson)??characters[0];
