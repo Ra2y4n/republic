@@ -1,6 +1,6 @@
 import { newGame } from '../dist/src/engine/newGame.js';
 import { endMonth, propose, payDebt, courtParty, confidenceVote } from '../dist/src/engine/turn.js';
-import { currentEvent, choose } from '../dist/src/engine/events.js';
+import { currentEvent, choose, eventChoiceReason } from '../dist/src/engine/events.js';
 import { legacy } from '../dist/src/engine/legacy.js';
 
 const plans = { idle: [], payer: [], builder: ['rail','works','civil','export'], fiscal: ['customs','tax','freeze'], balanced: ['customs','procurement','civil','export'] };
@@ -10,7 +10,7 @@ for(const [name,plan] of Object.entries(plans)){
   for(let i=0;i<200;i++){
     let s=newGame(`preview-holdout-${i}`);
     while(s.month<=12){
-      const e=currentEvent(s);if(e)s=choose(s,0);
+      const e=currentEvent(s);if(e)s=choose(s,e.choices.findIndex((_,i)=>!eventChoiceReason(s,i)));
       for(const p of plan)s=propose(s,p);
       if(name!=='idle'){
         for(const d of s.ledger)if(d.monthsLeft<=1)s=payDebt(s,d.id);
