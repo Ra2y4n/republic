@@ -192,3 +192,6 @@ assert.equal(projectedPolicyVotes(policyState,'records'),null);
 assert(propose(policyState,'records').enacted.some(e=>e.id==='records'));
 const expected=projectedPolicyVotes(policyState,'hearings')>=61;
 assert.equal(propose(policyState,'hearings').enacted.some(e=>e.id==='hearings'),expected);
+
+for(let i=0;i<30;i++){const result=play('invariants-'+i);assert(Object.values(result.stats).every(n=>Number.isFinite(n)&&n>=0&&n<=100));assert(result.capital>=0&&result.capital<=12);assert.equal(result.parties.reduce((n,p)=>n+p.seats,0),120);assert.equal(new Set(result.ledger.map(d=>d.id)).size,result.ledger.length);assert.deepEqual(result.monthlyRecords.map(r=>r.month),Array.from({length:12},(_,i)=>i+1));}
+
