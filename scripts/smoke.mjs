@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { newGame } from '../dist/src/engine/newGame.js';
-import { endMonth, payDebt, refuseDebt, negotiateDebt, forecast, confidenceVote, propose, courtParty } from '../dist/src/engine/turn.js';
+import { endMonth, payDebt, refuseDebt, negotiateDebt, forecast, confidenceVote, propose, projectedPolicyVotes, courtParty } from '../dist/src/engine/turn.js';
 import { currentEvent, choose, eventChoiceReason } from '../dist/src/engine/events.js';
 import { legacy } from '../dist/src/engine/legacy.js';
 import { tick, pay, refuse, renegotiate } from '../dist/src/engine/ledger.js';
@@ -183,3 +183,9 @@ const petition={...s,month:9,seen:[...allEarlier,'C35'],stats:{...s.stats,stabil
 assert.equal(currentEvent(petition).id,'C36');
 assert(choose(petition,1).ledger.some(d=>d.id==='C36-9'));
 
+
+const policyState={...s,capital:12};
+assert.equal(projectedPolicyVotes(policyState,'records'),null);
+assert(propose(policyState,'records').enacted.some(e=>e.id==='records'));
+const expected=projectedPolicyVotes(policyState,'hearings')>=61;
+assert.equal(propose(policyState,'hearings').enacted.some(e=>e.id==='hearings'),expected);
