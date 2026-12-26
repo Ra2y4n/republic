@@ -14,3 +14,5 @@
 .seat-chart{display:flex;gap:3px;margin:16px 0}.seat-chart span{background:#48665e;padding:6px 2px;text-align:center;min-width:0;font-size:12px}.seat-chart span:nth-child(2n){background:#426e83}.seat-chart span:nth-child(3n){background:#896d3e}
 
 summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button[aria-current=page]{font-weight:600}.item-title h4{overflow-wrap:anywhere}
+
+.ledger-filters{margin-bottom:16px}
