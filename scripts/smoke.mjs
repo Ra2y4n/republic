@@ -166,6 +166,7 @@ act('tab','Briefing');
 while(saved.state.month<=12){if(currentEvent(saved.state))act('event',String(currentEvent(saved.state).choices.findIndex((_,i)=>!eventChoiceReason(saved.state,i))));else act('next');}
 act('vote');assert(app.innerHTML.includes('Legacy report'));
 assert(saved.result!==null);
+act('tab','Term Archive');assert(app.innerHTML.includes('Monthly record'));assert(app.innerHTML.includes('December'));act('tab','Briefing');
 assert(app.innerHTML.includes('Unresolved districts'));
 assert.equal(saved.state.diplomacy.lastActionMonth,1);
 console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, defense and ceasefires, regional governance, political consultations, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');
