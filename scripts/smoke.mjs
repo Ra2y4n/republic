@@ -150,7 +150,7 @@ assert(saved.state.ledger.some(d=>d.id==='foreign-west-aid'));
 act('tab','Briefing');act('next');
 act('tab','Defense Council');assert(app.innerHTML.includes('Security decisions'));
 act('defense','review');assert.equal(saved.state.defense.lastActionMonth,2);
-act('tab','Regional Council');assert(app.innerHTML.includes('District reports'));
+act('tab','Regional Council');assert(app.innerHTML.includes('District reports'));assert(app.innerHTML.includes('Administrative map of Selvara'));
 act('region-select','highlands');assert(app.innerHTML.includes('Restore public services'));
 act('regional','highlands/council');assert.equal(saved.state.regions.lastActionMonth,2);
 assert(saved.state.regions.areas[1].trust>42);
