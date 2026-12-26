@@ -19,7 +19,7 @@ export function tick(entries: Entry[], month = 0): Entry[] {
     return monthsLeft === 0 ? note({ ...next, visibility: "public" }, month, "Creditor calls in the obligation. The file is unsealed.") : next;
   });
 }
-const closed = (s: Status) => s === "fulfilled" || s === "expired";
+const closed = (s: Status) => s === "fulfilled" || s === "expired" || s === "disputed";
 export function pay(e: Entry): Entry {
   return closed(e.status) ? e : { ...e, status: "fulfilled" };
 }

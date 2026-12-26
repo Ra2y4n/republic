@@ -5,7 +5,7 @@ import { newGame } from '../dist/src/engine/newGame.js';
 import { endMonth, payDebt, refuseDebt, negotiateDebt, forecast, confidenceVote, propose, courtParty } from '../dist/src/engine/turn.js';
 import { currentEvent, choose, eventChoiceReason } from '../dist/src/engine/events.js';
 import { legacy } from '../dist/src/engine/legacy.js';
-import { tick } from '../dist/src/engine/ledger.js';
+import { tick, pay, refuse, renegotiate } from '../dist/src/engine/ledger.js';
 import { conductDiplomacy, diplomacyOf, foreignMonth, foreignActionReason } from '../dist/src/engine/diplomacy.js';
 import { defenseOf, issueDirective, defenseActionReason } from '../dist/src/engine/defense.js';
 
@@ -170,3 +170,5 @@ act('tab','Term Archive');assert(app.innerHTML.includes('Monthly record'));asser
 assert(app.innerHTML.includes('Unresolved districts'));
 assert.equal(saved.state.diplomacy.lastActionMonth,1);
 console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanctions, defense and ceasefires, regional governance, political consultations, 100 seeded campaigns, deterministic replay, offline UI interactions, and legacy report.');
+
+const closedDebt={...s.ledger[0],status:'disputed'}; assert.equal(pay(closedDebt),closedDebt); assert.equal(refuse(closedDebt),closedDebt); assert.equal(renegotiate(closedDebt,2,0),closedDebt);
