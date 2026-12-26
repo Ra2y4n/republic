@@ -174,3 +174,12 @@ console.log('PASS: debt actions, audit history, budget ceiling, diplomacy, sanct
 const closedDebt={...s.ledger[0],status:'disputed'}; assert.equal(pay(closedDebt),closedDebt); assert.equal(refuse(closedDebt),closedDebt); assert.equal(renegotiate(closedDebt,2,0),closedDebt);
 
 assert.equal(legacy({...s,ledger:[{...s.ledger[0],status:'expired'}]},70).expired,1);
+
+const allEarlier=['E04','E05','E06','E14','C02','E21','E22','E23','C31','C32','C33','C34'];
+const salary={...s,month:8,treasury:10,seen:allEarlier};
+assert.equal(currentEvent(salary).id,'C35');
+assert(choose(salary,1).ledger.some(d=>d.id==='C35-8'));
+const petition={...s,month:9,seen:[...allEarlier,'C35'],stats:{...s.stats,stability:35}};
+assert.equal(currentEvent(petition).id,'C36');
+assert(choose(petition,1).ledger.some(d=>d.id==='C36-9'));
+
