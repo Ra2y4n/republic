@@ -16,3 +16,5 @@
 summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button[aria-current=page]{font-weight:600}.item-title h4{overflow-wrap:anywhere}
 
 .ledger-filters{margin-bottom:16px}
+
+.guide{padding-left:22px;margin:0;color:var(--muted)}.guide li{padding:5px 0}
