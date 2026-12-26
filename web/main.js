@@ -44,7 +44,7 @@ function ledger(s){
 function treasury(s){
   const b=forecast(s), line=(label,value)=>'<div class="budget-row"><span>'+label+'</span><strong class="'+(value<0?'negative':'positive')+'">'+money(value)+'</strong></div>';
   const report=x=>line('Tax and copper revenue',x.revenue)+line('Base public expenditure',-x.spending)+line('Policy revenue',x.policyIncome)+line('Policy expenditure',-x.policyCost)+line('Regional trade',x.trade??0)+line('Trade restrictions',-(x.sanctions??0))+line('Security expenditure',-(x.securityCost??0))+line('Local tax adjustment',x.regionalRevenue??0)+line('Regional administration',-(x.regionalCost??0))+line('Net monthly balance',x.balance)+line('Unpaid commitments',-x.arrears);
-  return '<div class="columns">'+panel('Ministry of Finance','Next month forecast',report(b)+'<p class="small spaced">The borrowing ceiling is -150m. Unpaid commitments become arrears in the Ledger of Power.</p>')+panel('Financial record','Last closed month',s.lastBudget?report(s.lastBudget):'<p class="empty">No month has closed yet.</p>')+'</div>';
+  return '<div class="columns">'+panel('Ministry of Finance','Next month forecast',report(b)+line('Projected closing treasury',Math.max(-150,s.treasury+b.balance))+line('Remaining borrowing headroom',Math.max(0,s.treasury+150))+'<p class="small spaced">The borrowing ceiling is -150m. Unpaid commitments become arrears in the Ledger of Power.</p>')+panel('Financial record','Last closed month',s.lastBudget?report(s.lastBudget):'<p class="empty">No month has closed yet.</p>')+'</div>';
 }
 function ending(s){
   const r=legacy(s,record.result);
