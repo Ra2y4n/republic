@@ -18,3 +18,5 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button[ar
 .ledger-filters{margin-bottom:16px}
 
 .guide{padding-left:22px;margin:0;color:var(--muted)}.guide li{padding:5px 0}
+
+.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions button{white-space:nowrap}@media(max-width:650px){.top{align-items:flex-start;flex-wrap:wrap}.top-actions{width:100%;justify-content:flex-start}.top-actions .date{margin-right:auto;text-align:left}.top-actions button{padding:8px 10px}.brand{min-width:0}}
