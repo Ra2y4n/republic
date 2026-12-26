@@ -13,7 +13,7 @@ Power has a price.
 Requires Node 24. Run `npm run build` and `npm start`, then visit `http://localhost:4173`.
 Alternatively open `dist/play.html` directly for the offline browser game. The new command room uses the TypeScript engine; the original illustrated prototype is preserved at `dist/original.html`.
 
-Progress is saved locally in the browser. This is a playable development milestone, not the complete campaign. Render deployment configuration is in `render.yaml`.
+Progress is saved locally in the browser. This is a playable twelve-month campaign prototype. Render deployment configuration is in `render.yaml`.
 
 ## Milestone 2: the domestic campaign
 
@@ -54,4 +54,14 @@ Progress is saved locally in the browser. This is a playable development milesto
 - Rapport changes the impact of factional actions, without undermining independent judicial or media oversight.
 - Existing saves gain the new system automatically. The offline tests exercise the political consultation and ledger paths.
 
-Still pending: final difficulty and pacing tuning, more events, expanded regional content and map visualization, visual browser QA, Git push, Render deployment. The Regional League name and its rules are provisional pending the original design bible.
+## Milestone 7: campaign release
+
+- Conditional cabinet crises reflect constitutional trust, national stability, active conflict and civilian recovery. Unaffordable choices are disabled.
+- A selectable fictional district map shows local trust and governance status.
+- GitHub Actions runs the dependency-free smoke test and balance simulation on every push and pull request.
+
+## Render deployment
+
+Create a Static Site from this repository on Render. Use build command `node scripts/build.mjs`, publish directory `dist` and Node 24. The included Blueprint can also configure these settings. No database or secrets are required.
+
+The campaign remains an original strategy prototype: the map is schematic, conflict is abstract, and final difficulty tuning remains provisional. Live hosting and real-browser QA should be verified before declaring the release finished.
