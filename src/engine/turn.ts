@@ -30,10 +30,19 @@ const find = (id: string) => policies.find((p) => p.id === id)!;
 
 export const BORROWING_LIMIT = -150;
 
+export function policyReason(s: State, id: string): string|null {
+  const p=find(id);
+  if(!p)return "Unknown policy.";
+  if(s.month>12)return "The term has ended.";
+  if(s.enacted.some(e=>e.id===id))return "Already enacted.";
+  if(p.money<0&&s.treasury<=BORROWING_LIMIT)return "Borrowing ceiling reached.";
+  if(s.capital<p.pc)return "Insufficient political capital.";
+  return null;
+}
 export function propose(s: State, id: string): State {
   const p = find(id);
   // Past the borrowing limit nothing new that costs money can be started.
-  if (!p || s.month > 12 || (p.money < 0 && s.treasury <= BORROWING_LIMIT) || s.capital < p.pc || s.enacted.some((e) => e.id === id)) return s;
+  if (policyReason(s,id)) return s;
   const capital = s.capital - p.pc;
   const stances = Object.entries(p.stances) as [string, number][];
   const forVote = stances.reduce((ps, [party, v]) => shift(ps, party, v), s.parties);
