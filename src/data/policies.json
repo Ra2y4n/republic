@@ -10,5 +10,6 @@
  {"id":"clinic","name":"Rural health and education grants","pc":4,"delay":1,"money":-12,"effects":{"trust":8,"stability":5},"stances":{"highland":2,"labour":1,"liberal":-1},"vote":true},
  {"id":"export","name":"Diversify export industries","pc":4,"delay":3,"money":25,"effects":{"economy":12,"unemployment":-8},"stances":{"unity":1,"liberal":1,"labour":1},"vote":true},
  {"id":"devolve","name":"Municipal autonomy charter","pc":4,"delay":2,"money":-5,"effects":{"stability":8,"trust":5},"stances":{"highland":2,"order":-2},"vote":true},
- {"id":"procurement","name":"Open tender procurement","pc":3,"delay":2,"money":10,"effects":{"trust":5,"capacity":7},"stances":{"liberal":1,"unity":-1,"order":-1},"vote":false}
+ {"id":"procurement","name":"Open tender procurement","pc":3,"delay":2,"money":10,"effects":{"trust":5,"capacity":7},"stances":{"liberal":1,"unity":-1,"order":-1},"vote":false},
+ {"id":"records","name":"Modernize municipal records","pc":2,"delay":1,"money":-3,"temporary":true,"effects":{"capacity":9,"trust":3},"stances":{"unity":0.5,"highland":0.5},"vote":false}
 ]
