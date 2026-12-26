@@ -12,3 +12,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}} @media(forced-colors:active){.track,.progress i,.map-region{border:1px solid CanvasText}.track i,.progress i.on{background:Highlight}.sidebar button.active,.map-region.selected{outline:2px solid Highlight}}
 
 .seat-chart{display:flex;gap:3px;margin:16px 0}.seat-chart span{background:#48665e;padding:6px 2px;text-align:center;min-width:0;font-size:12px}.seat-chart span:nth-child(2n){background:#426e83}.seat-chart span:nth-child(3n){background:#896d3e}
+
+summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button[aria-current=page]{font-weight:600}.item-title h4{overflow-wrap:anywhere}
