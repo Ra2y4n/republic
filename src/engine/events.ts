@@ -2,6 +2,8 @@ import events from "../data/events.json";
 import { shift } from "./parliament";
 import { applyEventStats } from "./stats";
 import type { State } from "./turn";
+import { defenseOf } from "./defense";
+import { regionsOf } from "./regions";
 import { note, type Entry } from "./ledger";
 
 interface Choice {
@@ -12,10 +14,15 @@ interface Choice {
 /** The first unseen event whose conditions hold, or undefined for a quiet month. */
 export function currentEvent(s: State) {
   if (s.month > 12 || s.answered === s.month) return undefined;
-  return events.find((e) => {
-    const w = e.when as { from: number; treasuryBelow?: number };
-    return !s.seen.includes(e.id) && s.month >= w.from && (w.treasuryBelow === undefined || s.treasury < w.treasuryBelow);
+  const eligible=events.filter((e) => {
+    const w = e.when as { from: number; treasuryBelow?: number; trustBelow?: number; stabilityBelow?: number; conflict?: boolean; district?: string; priority?: number };
+    return !s.seen.includes(e.id) && s.month >= w.from && (w.treasuryBelow === undefined || s.treasury < w.treasuryBelow)
+      && (w.trustBelow===undefined||s.stats.trust<w.trustBelow)
+      && (w.stabilityBelow===undefined||s.stats.stability<w.stabilityBelow)
+      && (!w.conflict||defenseOf(s).phase==="conflict")
+      && (!w.district||regionsOf(s).areas.some(r=>r.id===w.district&&r.status==="interim"));
   });
+  return eligible.sort((a,b)=>Number((b.when as {priority?:number}).priority??0)-Number((a.when as {priority?:number}).priority??0))[0];
 }
 export function eventChoiceReason(s:State,index:number):string|null {
   const choice=currentEvent(s)?.choices[index] as Choice|undefined;
