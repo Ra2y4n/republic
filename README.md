@@ -2,6 +2,8 @@
 
 Power has a price.
 
+**Play live:** https://republic-pchy.onrender.com/
+
 `npm install`, then `npm test` and `npm run typecheck`.
 
 - `src/engine`: pure game logic
@@ -64,4 +66,4 @@ Progress is saved locally in the browser. This is a playable twelve-month campai
 
 Create a Static Site from this repository on Render. Use build command `node scripts/build.mjs`, publish directory `dist` and Node 24. The included Blueprint can also configure these settings. No database or secrets are required.
 
-The campaign remains an original strategy prototype: the map is schematic, conflict is abstract, and final difficulty tuning remains provisional. Live hosting and real-browser QA should be verified before declaring the release finished.
+The campaign remains an original strategy prototype: the map is schematic, conflict is abstract, and final difficulty tuning remains provisional. Render deployment is live at the link above. The deployed command room and interactive district map were checked in a real browser; broader visual QA and difficulty tuning remain ongoing.
