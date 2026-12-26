@@ -109,6 +109,10 @@ const trade=conductDiplomacy({...s,diplomacy:{...diplomacyOf(s),relations:{westm
 assert.equal(forecast(trade).trade,12);
 const oldSave={...s};delete oldSave.diplomacy;
 assert.deepEqual(diplomacyOf(oldSave),diplomacyOf(s));
+const emergency={...s,month:5,defense:{...defenseOf(s),phase:'conflict'}};
+assert.equal(currentEvent(emergency).id,'C32');
+assert(choose(emergency,1).ledger.some(d=>d.id==='C32-5'));
+assert.equal(currentEvent({...s,month:4,stats:{...s.stats,trust:30}}).id,'C31');
 const pension={...s,month:4,treasury:-150,seen:['E04','E05']};
 assert.equal(currentEvent(pension).id,'E06');assert(eventChoiceReason(pension,0));assert.equal(choose(pension,0),pension);assert.equal(choose(pension,1).answered,4);
 const distressed={...s,treasury:-150,stats:{...s.stats,economy:15}};

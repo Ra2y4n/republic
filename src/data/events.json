@@ -1,30 +1,425 @@
 [
-{"id":"E04","title":"The signalman's demand","when":{"from":2},"choices":[
- {"label":"Promise a wage council","parties":{"labour":1},"debt":{"title":"Wage council","creditor":"unions","severity":3,"monthsLeft":5,"cost":15}},
- {"label":"Refuse","parties":{"labour":-0.5}}]},
-{"id":"E05","title":"A blank percentage","when":{"from":3},"choices":[
- {"label":"Pledge a copper bill","parties":{"highland":1},"debt":{"title":"Highland pledge","creditor":"highlands","severity":3,"monthsLeft":6,"cost":30}},
- {"label":"Offer roads instead","treasury":-10,"parties":{"highland":0.5}},
- {"label":"Refuse","parties":{"highland":-0.5},"stats":{"stability":-3}}]},
-{"id":"E06","title":"Pensions fall due","when":{"from":4,"treasuryBelow":90},"choices":[
- {"label":"Pay the officers first","treasury":-8,"parties":{"order":0.25},"stats":{"capacity":-1}},
- {"label":"Pay everyone in turn","parties":{"order":-0.5}}]},
-{"id":"E14","title":"The banker's offer","when":{"from":2,"treasuryBelow":60},"choices":[
- {"label":"Accept 50 million","treasury":50,"debt":{"title":"Ferrow bridge loan","creditor":"ferrow","severity":3,"monthsLeft":4,"cost":55}},
- {"label":"Decline","parties":{"liberal":-0.25}}]},
-{"id":"C02","title":"The line stops","when":{"from":7},"choices":[
- {"label":"Negotiate","treasury":-15,"parties":{"labour":0.5}},
- {"label":"Run trains by decree","parties":{"labour":-1},"stats":{"trust":-3}},
- {"label":"Send troops","stats":{"stability":5,"trust":-10},"parties":{"labour":-1.5}}]},
-{"id":"E21","title":"The sealed contract","when":{"from":5},"choices":[
- {"label":"Publish the contract and accept scrutiny","stats":{"trust":5,"capacity":1},"parties":{"unity":-0.5}},
- {"label":"Refer it quietly to the Interior Ministry","parties":{"unity":0.5},"debt":{"title":"Protected contract files","creditor":"castan","severity":4,"monthsLeft":3,"cost":25,"visibility":"sealed"}}]},
-{"id":"E22","title":"Winter fuel allocation","when":{"from":9},"choices":[
- {"label":"Subsidize households","treasury":-20,"stats":{"trust":6},"parties":{"labour":0.5}},
- {"label":"Prioritize industrial production","stats":{"economy":4,"trust":-3},"parties":{"liberal":0.5}},
- {"label":"Publish a rationing schedule","stats":{"capacity":2,"stability":-2}}]},
-{"id":"E23","title":"The final newspaper edition","when":{"from":11},"choices":[
- {"label":"Allow the investigation to run","stats":{"trust":6},"parties":{"unity":-0.25}},
- {"label":"Offer the editor an exclusive interview","stats":{"trust":2},"parties":{"liberal":0.25}},
- {"label":"Pressure the publisher","stats":{"trust":-6,"stability":2},"debt":{"title":"Promises to the publisher","creditor":"castan","severity":3,"monthsLeft":2,"cost":15,"visibility":"sealed"}}]}
+  {
+    "id": "E04",
+    "title": "The signalman's demand",
+    "when": {
+      "from": 2
+    },
+    "choices": [
+      {
+        "label": "Promise a wage council",
+        "parties": {
+          "labour": 1
+        },
+        "debt": {
+          "title": "Wage council",
+          "creditor": "unions",
+          "severity": 3,
+          "monthsLeft": 5,
+          "cost": 15
+        }
+      },
+      {
+        "label": "Refuse",
+        "parties": {
+          "labour": -0.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "E05",
+    "title": "A blank percentage",
+    "when": {
+      "from": 3
+    },
+    "choices": [
+      {
+        "label": "Pledge a copper bill",
+        "parties": {
+          "highland": 1
+        },
+        "debt": {
+          "title": "Highland pledge",
+          "creditor": "highlands",
+          "severity": 3,
+          "monthsLeft": 6,
+          "cost": 30
+        }
+      },
+      {
+        "label": "Offer roads instead",
+        "treasury": -10,
+        "parties": {
+          "highland": 0.5
+        }
+      },
+      {
+        "label": "Refuse",
+        "parties": {
+          "highland": -0.5
+        },
+        "stats": {
+          "stability": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "E06",
+    "title": "Pensions fall due",
+    "when": {
+      "from": 4,
+      "treasuryBelow": 90
+    },
+    "choices": [
+      {
+        "label": "Pay the officers first",
+        "treasury": -8,
+        "parties": {
+          "order": 0.25
+        },
+        "stats": {
+          "capacity": -1
+        }
+      },
+      {
+        "label": "Pay everyone in turn",
+        "parties": {
+          "order": -0.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "E14",
+    "title": "The banker's offer",
+    "when": {
+      "from": 2,
+      "treasuryBelow": 60
+    },
+    "choices": [
+      {
+        "label": "Accept 50 million",
+        "treasury": 50,
+        "debt": {
+          "title": "Ferrow bridge loan",
+          "creditor": "ferrow",
+          "severity": 3,
+          "monthsLeft": 4,
+          "cost": 55
+        }
+      },
+      {
+        "label": "Decline",
+        "parties": {
+          "liberal": -0.25
+        }
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "title": "The line stops",
+    "when": {
+      "from": 7
+    },
+    "choices": [
+      {
+        "label": "Negotiate",
+        "treasury": -15,
+        "parties": {
+          "labour": 0.5
+        }
+      },
+      {
+        "label": "Run trains by decree",
+        "parties": {
+          "labour": -1
+        },
+        "stats": {
+          "trust": -3
+        }
+      },
+      {
+        "label": "Send troops",
+        "stats": {
+          "stability": 5,
+          "trust": -10
+        },
+        "parties": {
+          "labour": -1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "E21",
+    "title": "The sealed contract",
+    "when": {
+      "from": 5
+    },
+    "choices": [
+      {
+        "label": "Publish the contract and accept scrutiny",
+        "stats": {
+          "trust": 5,
+          "capacity": 1
+        },
+        "parties": {
+          "unity": -0.5
+        }
+      },
+      {
+        "label": "Refer it quietly to the Interior Ministry",
+        "parties": {
+          "unity": 0.5
+        },
+        "debt": {
+          "title": "Protected contract files",
+          "creditor": "castan",
+          "severity": 4,
+          "monthsLeft": 3,
+          "cost": 25,
+          "visibility": "sealed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E22",
+    "title": "Winter fuel allocation",
+    "when": {
+      "from": 9
+    },
+    "choices": [
+      {
+        "label": "Subsidize households",
+        "treasury": -20,
+        "stats": {
+          "trust": 6
+        },
+        "parties": {
+          "labour": 0.5
+        }
+      },
+      {
+        "label": "Prioritize industrial production",
+        "stats": {
+          "economy": 4,
+          "trust": -3
+        },
+        "parties": {
+          "liberal": 0.5
+        }
+      },
+      {
+        "label": "Publish a rationing schedule",
+        "stats": {
+          "capacity": 2,
+          "stability": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "E23",
+    "title": "The final newspaper edition",
+    "when": {
+      "from": 11
+    },
+    "choices": [
+      {
+        "label": "Allow the investigation to run",
+        "stats": {
+          "trust": 6
+        },
+        "parties": {
+          "unity": -0.25
+        }
+      },
+      {
+        "label": "Offer the editor an exclusive interview",
+        "stats": {
+          "trust": 2
+        },
+        "parties": {
+          "liberal": 0.25
+        }
+      },
+      {
+        "label": "Pressure the publisher",
+        "stats": {
+          "trust": -6,
+          "stability": 2
+        },
+        "debt": {
+          "title": "Promises to the publisher",
+          "creditor": "castan",
+          "severity": 3,
+          "monthsLeft": 2,
+          "cost": 15,
+          "visibility": "sealed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "C31",
+    "title": "Petition at the constitutional court",
+    "when": {
+      "from": 4,
+      "trustBelow": 38,
+      "priority": 3
+    },
+    "choices": [
+      {
+        "label": "Publish an independent review",
+        "stats": {
+          "trust": 7,
+          "capacity": 2
+        },
+        "parties": {
+          "unity": -0.25
+        }
+      },
+      {
+        "label": "Promise a formal reform commission",
+        "parties": {
+          "liberal": 0.5
+        },
+        "debt": {
+          "title": "Constitutional reform commission",
+          "creditor": "serrin",
+          "severity": 3,
+          "monthsLeft": 3,
+          "cost": 15
+        }
+      },
+      {
+        "label": "Decline immediate reforms",
+        "stats": {
+          "trust": -4,
+          "stability": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "C32",
+    "title": "Emergency relief appeal",
+    "when": {
+      "from": 4,
+      "conflict": true,
+      "priority": 5
+    },
+    "choices": [
+      {
+        "label": "Fund emergency community relief",
+        "treasury": -18,
+        "stats": {
+          "trust": 6,
+          "stability": 3
+        }
+      },
+      {
+        "label": "Request a deferred humanitarian grant",
+        "stats": {
+          "trust": 3
+        },
+        "debt": {
+          "title": "Deferred civilian relief grant",
+          "creditor": "unions",
+          "severity": 4,
+          "monthsLeft": 3,
+          "cost": 22
+        }
+      },
+      {
+        "label": "Release the assessment without new spending",
+        "stats": {
+          "trust": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "C33",
+    "title": "The return to civilian government",
+    "when": {
+      "from": 5,
+      "district": "frontier",
+      "priority": 4
+    },
+    "choices": [
+      {
+        "label": "Finance an independent recovery audit",
+        "treasury": -8,
+        "stats": {
+          "capacity": 5,
+          "trust": 3
+        }
+      },
+      {
+        "label": "Commit to a local reconstruction council",
+        "parties": {
+          "highland": 0.35
+        },
+        "debt": {
+          "title": "Regional reconstruction council",
+          "creditor": "oru",
+          "severity": 3,
+          "monthsLeft": 3,
+          "cost": 16
+        }
+      },
+      {
+        "label": "Defer the council until the next budget",
+        "stats": {
+          "trust": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "C34",
+    "title": "The Assembly demands answers",
+    "when": {
+      "from": 6,
+      "stabilityBelow": 30,
+      "priority": 2
+    },
+    "choices": [
+      {
+        "label": "Open a public parliamentary hearing",
+        "stats": {
+          "trust": 4,
+          "capacity": 3
+        },
+        "parties": {
+          "unity": -0.25
+        }
+      },
+      {
+        "label": "Negotiate a cross-party stabilization pact",
+        "parties": {
+          "labour": 0.5,
+          "highland": 0.5
+        },
+        "debt": {
+          "title": "Cross-party stabilization pact",
+          "creditor": "ibarre",
+          "severity": 3,
+          "monthsLeft": 3,
+          "cost": 20
+        }
+      },
+      {
+        "label": "Call for patience",
+        "stats": {
+          "stability": -3
+        }
+      }
+    ]
+  }
 ]
