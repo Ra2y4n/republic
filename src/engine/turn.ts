@@ -51,8 +51,8 @@ export function propose(s: State, id: string): State {
   if (policyReason(s,id)) return s;
   const capital = s.capital - p.pc;
   const stances = Object.entries(p.stances) as [string, number][];
-  const forVote = stances.reduce((ps, [party, v]) => shift(ps, party, v), s.parties);
-  if (p.vote && votes(forVote) < 61) return { ...s, capital };
+  const projected=projectedPolicyVotes(s,id);
+  if (projected!==null && projected < 61) return { ...s, capital };
   const parties = stances.reduce((ps, [party, v]) => shift(ps, party, v * tuning.stanceShift), s.parties);
   return { ...s, capital, parties, enacted: [...s.enacted, { id, wait: p.delay, left: 3 }] };
 }
